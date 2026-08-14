@@ -9,6 +9,8 @@ src/reservoirsim_ai.egg-info/requires.txt
 src/reservoirsim_ai.egg-info/top_level.txt
 src/reservoirsim_ai/forecasting/__init__.py
 src/reservoirsim_ai/grid/__init__.py
+src/reservoirsim_ai/grid/grid.py
+src/reservoirsim_ai/grid/reservoir.py
 src/reservoirsim_ai/history_matching/__init__.py
 src/reservoirsim_ai/ml/__init__.py
 src/reservoirsim_ai/physics/__init__.py
