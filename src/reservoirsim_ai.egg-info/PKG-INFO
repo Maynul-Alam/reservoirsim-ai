@@ -1,0 +1,27 @@
+Metadata-Version: 2.4
+Name: reservoirsim-ai
+Version: 0.1.0
+Summary: Physics-based 1D reservoir simulation, history matching, and ML-assisted optimization.
+Author-email: Your Name <your.email@example.com>
+License: MIT
+Classifier: Programming Language :: Python :: 3
+Classifier: License :: OSI Approved :: MIT License
+Classifier: Operating System :: OS Independent
+Classifier: Intended Audience :: Science/Research
+Classifier: Topic :: Scientific/Engineering :: Physics
+Requires-Python: >=3.9
+Description-Content-Type: text/markdown
+Requires-Dist: numpy>=1.24
+Requires-Dist: scipy>=1.10
+Requires-Dist: matplotlib>=3.7
+Requires-Dist: pandas>=2.0
+Requires-Dist: plotly>=5.14
+Requires-Dist: streamlit>=1.25
+Requires-Dist: scikit-learn>=1.3
+Requires-Dist: pytest>=7.4
+Requires-Dist: pyyaml>=6.0
+Provides-Extra: dev
+Requires-Dist: black>=23.0; extra == "dev"
+Requires-Dist: flake8>=6.0; extra == "dev"
+Requires-Dist: ipython>=8.0; extra == "dev"
+Requires-Dist: jupyter>=1.0; extra == "dev"

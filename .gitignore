@@ -1,0 +1,41 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE settings
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter Notebooks (if you want to keep them, remove this line)
+# .ipynb_checkpoints/
+
+# Data files (to avoid committing large binary files)
+data/raw/
+data/processed/
+*.nc
+*.h5
+*.hdf5
+
+# Logs
+*.log
+logs/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Configuration with secrets
+.env
+config/local.yaml
+
+# pytest cache
+.pytest_cache/

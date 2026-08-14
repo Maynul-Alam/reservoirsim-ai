@@ -1,0 +1,47 @@
+# ReservoirSim AI - Default Configuration
+# All units are SI (m, Pa, s) unless otherwise noted.
+
+reservoir:
+  length: 1000.0          # m
+  nx: 50                  # number of grid blocks
+  porosity: 0.20          # fraction
+  permeability: 1.0e-13   # m^2 (approx 100 mD)
+  thickness: 10.0         # m
+  width: 100.0            # m (cross-sectional area = thickness * width)
+
+fluid:
+  viscosity: 0.001        # Pa.s (1 cP)
+  compressibility: 1.0e-9 # 1/Pa (approx 1e-4 / psi)
+  formation_volume_factor: 1.0 # dimensionless
+
+rock:
+  compressibility: 1.0e-10 # 1/Pa
+
+initial:
+  pressure: 20.0e6        # Pa (200 bar)
+
+boundaries:
+  left: "no_flow"
+  right: "no_flow"
+
+well:
+  location_index: 0       # grid block index (0-based, 0 = leftmost)
+  rate: 0.001             # m^3/s (reservoir volume) - production is positive
+  # For constant BHP later, add: bottom_hole_pressure: 15.0e6
+
+simulation:
+  total_time: 365.0 * 24 * 3600  # 1 year in seconds
+  time_steps: 365          # 1 step per day (for MVP)
+  output_interval: 1       # save every 1 step
+
+history_matching:
+  objective_weight_pressure: 1.0
+  parameters:
+    - name: permeability
+      initial_guess: 5.0e-14
+      lower_bound: 1.0e-15
+      upper_bound: 1.0e-12
+    - name: porosity
+      initial_guess: 0.15
+      lower_bound: 0.05
+      upper_bound: 0.35
