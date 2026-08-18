@@ -14,6 +14,8 @@ import time
 project_root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 sys.path.insert(0, os.path.join(project_root, 'src'))
 
+from sklearn.metrics import r2_score
+
 from reservoirsim_ai.ml import generate_training_data, split_dataset, compare_surrogates
 from reservoirsim_ai.simulation.simulation import SimulationConfig
 
@@ -21,6 +23,40 @@ st.set_page_config(page_title="Surrogate Model", page_icon="🤖", layout="wide"
 
 st.title("🤖 ML Surrogate Model")
 st.markdown("Train and compare machine learning models that approximate the reservoir simulator.")
+
+# ============================================================
+# Define base_config and sim_config globally (outside any block)
+# ============================================================
+base_config = {
+    "reservoir": {
+        "length": 1000.0,
+        "nx": 20,
+        "porosity": 0.20,
+        "permeability": 1.0e-13,
+        "thickness": 10.0,
+        "width": 100.0,
+    },
+    "fluid": {
+        "viscosity": 0.001,
+        "compressibility": 1.0e-9,
+        "formation_volume_factor": 1.0,
+    },
+    "rock": {
+        "compressibility": 1.0e-10,
+    },
+    "initial": {
+        "pressure": 20.0e6,
+    }
+}
+
+sim_config = SimulationConfig(
+    total_time=100 * 86400,
+    time_step=86400,
+    well_index=0,
+    well_type='bhp',
+    bhp=18.0e6,
+    output_interval=1,
+)
 
 # Sidebar controls
 st.sidebar.header("Surrogate Model Parameters")
@@ -40,38 +76,6 @@ model_types = st.sidebar.multiselect(
 # Run button
 if st.sidebar.button("🚀 Train Surrogate Models", type="primary"):
     with st.spinner("Generating data and training models..."):
-        
-        # Configuration
-        base_config = {
-            "reservoir": {
-                "length": 1000.0,
-                "nx": 20,
-                "porosity": 0.20,
-                "permeability": 1.0e-13,
-                "thickness": 10.0,
-                "width": 100.0,
-            },
-            "fluid": {
-                "viscosity": 0.001,
-                "compressibility": 1.0e-9,
-                "formation_volume_factor": 1.0,
-            },
-            "rock": {
-                "compressibility": 1.0e-10,
-            },
-            "initial": {
-                "pressure": 20.0e6,
-            }
-        }
-        
-        sim_config = SimulationConfig(
-            total_time=100 * 86400,
-            time_step=86400,
-            well_index=0,
-            well_type='bhp',
-            bhp=18.0e6,
-            output_interval=1,
-        )
         
         parameter_names = ['permeability', 'porosity']
         parameter_ranges = {
@@ -113,18 +117,19 @@ if st.sidebar.button("🚀 Train Surrogate Models", type="primary"):
         )
         elapsed = time.time() - start_time
         
-        # Store results
+        # Store results in session state
         st.session_state['surrogate_results'] = results
         st.session_state['surrogate_X_train'] = X_train
         st.session_state['surrogate_X_test'] = X_test
         st.session_state['surrogate_y_test'] = y_test
         st.session_state['surrogate_elapsed'] = elapsed
         st.session_state['surrogate_metadata'] = metadata
+        st.session_state['surrogate_trained'] = True  # Flag to indicate training done
         
         st.success(f"✅ Training complete! ({elapsed:.2f} seconds)")
 
-# Display results
-if 'surrogate_results' in st.session_state:
+# Display results only if training has been done
+if st.session_state.get('surrogate_trained', False):
     results = st.session_state['surrogate_results']
     X_test = st.session_state['surrogate_X_test']
     y_test = st.session_state['surrogate_y_test']
@@ -242,9 +247,7 @@ if 'surrogate_results' in st.session_state:
     from reservoirsim_ai.grid.reservoir import Reservoir
     from reservoirsim_ai.simulation.simulation import run_simulation
     
-    config = base_config.copy()
-    config['reservoir']['permeability'] = 1.0e-13
-    config['reservoir']['porosity'] = 0.20
+    config = base_config.copy()  # Now base_config is defined globally
     
     # Simulator time
     start = time.time()

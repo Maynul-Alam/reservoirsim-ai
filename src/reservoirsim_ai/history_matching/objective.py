@@ -149,35 +149,42 @@ class ObjectiveFunction:
         # Run simulation with given parameters
         df_sim = self.run_forward_simulation(parameters)
         
+        # Set time as index for both dataframes
+        obs = self.observed.set_index('time')
+        sim = df_sim.set_index('time')
+        
+        # Align indices to observed times
+        sim_aligned = sim.reindex(obs.index)
+        
         # Calculate mismatch
         mismatch = 0.0
         
         # Pressure mismatch
-        if 'pressure' in self.observed.columns and 'pressure' in df_sim.columns:
-            # Remove NaN values for comparison
-            valid_idx = ~np.isnan(self.observed['pressure'])
-            if np.any(valid_idx):
-                obs = self.observed['pressure'][valid_idx]
-                sim = df_sim['pressure'][valid_idx]
-                mse = np.mean((obs - sim) ** 2)
+        if 'pressure' in obs.columns and 'pressure' in sim_aligned.columns:
+            # Remove NaN values
+            valid_mask = ~(obs['pressure'].isna() | sim_aligned['pressure'].isna())
+            if valid_mask.sum() > 0:
+                obs_vals = obs.loc[valid_mask, 'pressure'].values
+                sim_vals = sim_aligned.loc[valid_mask, 'pressure'].values
+                mse = np.mean((obs_vals - sim_vals) ** 2)
                 mismatch += self.weights.get('pressure', 1.0) * mse
         
         # Rate mismatch
-        if 'rate' in self.observed.columns and 'rate' in df_sim.columns:
-            valid_idx = ~np.isnan(self.observed['rate'])
-            if np.any(valid_idx):
-                obs = self.observed['rate'][valid_idx]
-                sim = df_sim['rate'][valid_idx]
-                mse = np.mean((obs - sim) ** 2)
+        if 'rate' in obs.columns and 'rate' in sim_aligned.columns:
+            valid_mask = ~(obs['rate'].isna() | sim_aligned['rate'].isna())
+            if valid_mask.sum() > 0:
+                obs_vals = obs.loc[valid_mask, 'rate'].values
+                sim_vals = sim_aligned.loc[valid_mask, 'rate'].values
+                mse = np.mean((obs_vals - sim_vals) ** 2)
                 mismatch += self.weights.get('rate', 0.5) * mse
         
         # Cumulative production mismatch
-        if 'cumulative' in self.observed.columns and 'cumulative' in df_sim.columns:
-            valid_idx = ~np.isnan(self.observed['cumulative'])
-            if np.any(valid_idx):
-                obs = self.observed['cumulative'][valid_idx]
-                sim = df_sim['cumulative'][valid_idx]
-                mse = np.mean((obs - sim) ** 2)
+        if 'cumulative' in obs.columns and 'cumulative' in sim_aligned.columns:
+            valid_mask = ~(obs['cumulative'].isna() | sim_aligned['cumulative'].isna())
+            if valid_mask.sum() > 0:
+                obs_vals = obs.loc[valid_mask, 'cumulative'].values
+                sim_vals = sim_aligned.loc[valid_mask, 'cumulative'].values
+                mse = np.mean((obs_vals - sim_vals) ** 2)
                 mismatch += self.weights.get('cumulative', 0.1) * mse
         
         return mismatch
